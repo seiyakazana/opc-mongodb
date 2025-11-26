@@ -168,9 +168,6 @@ docker compose run --rm auth_app
 
 ---
 
-# Important note about secrets
-
-If you previously committed real credentials (older commits), removing them from the working tree won't remove them from git history. If the repo was pushed with credentials you should rotate those credentials in the systems that used them (i.e. re-create DB users / change passwords). Use tools like `git filter-repo` or `git filter-branch` if you need to scrub history — but rotate credentials anyway.
 
 
 # 📁 Structure du projet
