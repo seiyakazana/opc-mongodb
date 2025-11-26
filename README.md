@@ -17,7 +17,7 @@ Le projet utilise **deux niveaux d’utilisateurs**, chacun ayant un rôle diff�
 
 ## 1️⃣ **Utilisateurs MongoDB (techniques – niveau base de données)**
 
-Créés automatiquement au lancement grâce à `mongo-init.js`.
+Créés automatiquement au lancement grâce au conteneur d'initialisation qui lit les variables d'environnement locales (voir `.env.template`).
 
 | Utilisateur MongoDB | Rôle | Utilisation |
 |---------------------|------|-------------|
@@ -134,11 +134,20 @@ L'application utilise **l’utilisateur MongoDB `app_user`**, avec un accès lim
 
 ## 1️⃣ Démarrer MongoDB + migration CSV
 
+First, copy the example `.env.template` to `.env` and fill in your real passwords locally (this file is gitignored):
+
+```bash
+cp .env.template .env
+# edit .env and fill your real credentials
+```
+
+Then start the services:
+
 ```bash
 docker compose up --build mongo loader
 ```
 
-MongoDB démarre → `mongo-init.js` crée les comptes →  
+MongoDB démarre → le conteneur exécute `docker-init-scripts/mongo-init.sh` (qui lit vos variables depuis la copie locale `.env`) pour créer les comptes →
 Le loader importe le CSV automatiquement.
 
 ---
@@ -158,6 +167,11 @@ docker compose run --rm auth_app
 ```
 
 ---
+
+# Important note about secrets
+
+If you previously committed real credentials (older commits), removing them from the working tree won't remove them from git history. If the repo was pushed with credentials you should rotate those credentials in the systems that used them (i.e. re-create DB users / change passwords). Use tools like `git filter-repo` or `git filter-branch` if you need to scrub history — but rotate credentials anyway.
+
 
 # 📁 Structure du projet
 

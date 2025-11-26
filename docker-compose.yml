@@ -4,25 +4,33 @@ services:
     container_name: mongo
     ports:
       - "27017:27017"
+    env_file:
+      - .env
     environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: rootpwd
-      MONGO_INITDB_DATABASE: mydb
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
     volumes:
       - mongo_data:/data/db
-      -  ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+      - ./docker-init-scripts:/docker-entrypoint-initdb.d:ro
+    networks:
+      - app_network
 
   loader:
     build: .
     depends_on:
       - mongo
+    env_file:
+      - .env
     environment:
-      MONGO_URI: "mongodb://db_admin:db_admin_pwd@mongo:27017/mydb?authSource=mydb"
-      DB_NAME: "mydb"
-      COLLECTION_NAME: "mycollection"
+      MONGO_URI: "mongodb://${DB_ADMIN_USER}:${DB_ADMIN_PWD}@mongo:27017/${MONGO_INITDB_DATABASE}?authSource=${MONGO_INITDB_DATABASE}"
+      DB_NAME: "${DB_NAME}"
+      COLLECTION_NAME: "${COLLECTION_NAME}"
     volumes:
       - ./data:/app/data
     command: python migration.py
+    networks:
+      - app_network
 
   auth_app:
     build: .
@@ -30,11 +38,19 @@ services:
       - mongo
     stdin_open: true   
     tty: true 
+    env_file:
+      - .env
     environment:
-      MONGO_URI: "mongodb://app_user:app_user_pwd@mongo:27017/mydb?authSource=mydb"
-      DB_NAME: "mydb"
-      PATIENT_COLLECTION: "mycollection"     
+      MONGO_URI: "mongodb://${APP_USER}:${APP_PWD}@mongo:27017/${MONGO_INITDB_DATABASE}?authSource=${MONGO_INITDB_DATABASE}"
+      DB_NAME: "${DB_NAME}"
+      PATIENT_COLLECTION: "${COLLECTION_NAME}"
     command: python auth_app.py
+    networks:
+      - app_network
 
 volumes:
   mongo_data:
+
+networks:
+  app_network:
+    driver: bridge
